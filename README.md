@@ -1,6 +1,6 @@
 # c43-to-odoo
 
-A small Python library and command line tool that reads Spanish Norma 43 (Cuaderno 43, C43, CSB43) bank statements and writes an Odoo statement-importer CSV, or pushes the lines to Odoo over XML-RPC. Version 0.1: tested only against synthetic files and a local fake XML-RPC server, never against a real Odoo or a real bank file.
+A small Python library and command line tool that reads Spanish Norma 43 (Cuaderno 43, C43, CSB43) bank statements and writes an Odoo statement-importer CSV, or pushes the lines to Odoo over XML-RPC. Version 0.1. The XML-RPC push was run against real Odoo 17.0 and 18.0 Community servers (see [docs/PRUEBA-ODOO.md](docs/PRUEBA-ODOO.md)); the CSV route and real bank files are untested.
 
 Targets Odoo 17 and 18 (CSV for the bank statement importer, XML-RPC push; see "How it fits with Odoo" for the differences); needs Python 3.10+ and nothing else. Install with `pip install .` from a clone.
 
@@ -19,6 +19,8 @@ date,payment_ref,amount,partner_name,ref,transaction_type,narration,unique_impor
 ```
 
 `examples/extracto-ficticio.c43` is invented: fake bank 9999, a fictitious company. `examples/extracto-ficticio.csv` is the expected output, and a test keeps the two in sync.
+
+The other examples are invented too: `extracto-dos-cuentas.c43` (two accounts, one split over two blocks), `extracto-casos-raros.c43` (two balance blocks for one account, three complementary records 23 on one movement, a foreign-currency record 24, a movement with no record 23) and `extracto-usd.c43` (a USD file, which the push refuses for a EUR journal).
 
 ## Install
 
@@ -91,7 +93,8 @@ This project does not copy code from any of them. The parser was written from th
 
 ## Limitations
 
-- Not tested against a real Odoo or real bank files. Banks differ in small ways, so expect to adjust.
+- Tested against real Odoo 17.0 and 18.0 Community for the XML-RPC push only, with invented statements. The CSV route was not run through an Odoo importer, and no real bank file was used. Banks differ in small ways, so expect to adjust.
+- The push user needs the accounting group (`account.group_account_user`, shown as Show Full Accounting Features in 17); without it Odoo refuses to create statement lines.
 - `account_number` is not mapped. The journal decides the account.
 - The partner name is a heuristic read from the first complementary record (23-01). The `CORE`/`B2B` prefix is trimmed only on debits in mode 3 (SEPA direct debits).
 - A file with a line over 80 characters is rejected, not truncated.

@@ -1,19 +1,37 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "c43-to-odoo"
+name = "norma43-to-odoo"
 version = "0.1.0"
 description = "Read Spanish Norma 43 (Cuaderno 43) bank statements and turn them into Odoo bank statement lines (CSV or XML-RPC)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["odoo", "norma43", "cuaderno43", "c43", "bank-statement", "spain", "xmlrpc"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
 authors = [{ name = "kaiserchiese" }]
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov"]
+
+[project.urls]
+Homepage = "https://github.com/kaiserchiese/norma43-to-odoo"
+Issues = "https://github.com/kaiserchiese/norma43-to-odoo/issues"
 
 [project.scripts]
 c43-to-odoo = "c43_to_odoo.cli:main"

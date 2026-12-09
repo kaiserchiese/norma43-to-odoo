@@ -53,3 +53,33 @@ def test_two_accounts_with_a_split_day_read_whole_against_control_totals():
     assert [(m.is_debit, m.amount_cents) for m in one.movements] == [(True, 2500), (False, 10000)]
     assert (two.number, two.opening_cents, two.closing_cents, len(two.movements)) == ("0000000002", 50000, 52000, 2)
     assert [(m.is_debit, m.amount_cents) for m in two.movements] == [(True, 1000), (False, 3000)]
+
+
+def test_rare_cases_example_two_blocks_three_complements_and_a_foreign_amount():
+    # Literals worked out by hand: 1000.00 - 25.00 + 100.00 = 1075.00, then - 7.50 + 40.00 = 1107.50.
+    from c43_to_odoo.model import merge_blocks
+
+    data = (EXAMPLES / "extracto-casos-raros.c43").read_bytes()
+    blocks = parse(data)
+    assert [(b.opening_cents, b.closing_cents) for b in blocks] == [(100000, 107500), (107500, 110750)]
+    (acc,) = merge_blocks(blocks)
+    assert (acc.opening_cents, acc.closing_cents, len(acc.movements)) == (100000, 110750, 4)
+    lines = statement_lines(acc)
+    assert lines[0]["payment_ref"] == "CORECOMERCIO EJEMPLO SL RECIBO MENSUAL 0099 SEGUNDA LINEA DEL CONCEPTO MANDATO FICTICIO 000123"
+    assert lines[0]["partner_name"] == "COMERCIO EJEMPLO SL"
+    assert lines[1]["narration"] == "Importe origen 110.00 (divisa 840)"
+    assert lines[2]["payment_ref"] == "INTERESES - COMISIONES - CUSTODIA - GASTOS E IMPUESTOS"  # no record 23
+    assert [l["amount"] for l in lines] == ["-25.00", "100.00", "-7.50", "40.00"]
+
+
+def test_non_euro_example_is_rejected_by_a_euro_journal():
+    from test_push import FakeOdoo
+
+    import pytest
+    from c43_to_odoo import OdooPushError
+    from c43_to_odoo.push import push
+
+    fake = FakeOdoo()
+    with pytest.raises(OdooPushError, match="currency mismatch: file is USD, journal 'Bank' is EUR"):
+        push(parse((EXAMPLES / "extracto-usd.c43").read_bytes()), client=fake, commit=True)
+    assert fake.writes() == []
