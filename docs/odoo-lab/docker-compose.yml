@@ -1,0 +1,17 @@
+# Throw-away Odoo for testing the push. Usage (from this folder):
+#   ODOO_VERSION=17.0 OCA_DIR=/path/with/oca-checkouts docker compose -p n43lab up -d
+# OCA_DIR holds two checkouts of the same branch: bank-statement-import and account-reconcile.
+# Local only: the admin password and master password below are test values.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres }
+  odoo:
+    image: odoo:${ODOO_VERSION:-17.0}
+    depends_on: [db]
+    ports: ["18069:8069"]
+    environment: { HOST: db, USER: odoo, PASSWORD: odoo }
+    volumes:
+      - ${OCA_DIR}/bank-statement-import:/mnt/oca/bank-statement-import:ro
+      - ${OCA_DIR}/account-reconcile:/mnt/oca/account-reconcile:ro
+    command: ["odoo", "--addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/oca/bank-statement-import,/mnt/oca/account-reconcile", "--without-demo=all"]
