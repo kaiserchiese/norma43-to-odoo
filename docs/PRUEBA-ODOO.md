@@ -125,6 +125,6 @@ $ python docs/odoo-lab/readback.py
 
 ## Not done
 
-- The CSV route through an Odoo importer was NOT tried. Community 17 and 18 have no CSV statement importer built in; it comes from Enterprise or from OCA `account_statement_import_sheet_file` (needs extra Python libraries in the image). Not attempted in the 15 minute window, so the CSV route stays untested against a real Odoo. This is not a failure of the push.
+- The CSV route through an Odoo importer was NOT tried, and no install of an importer module was attempted (a deviation from the plan, which allowed a 15 minute try with OCA `account_statement_import_sheet_file`). The route stays untested against a real Odoo. This is not a failure of the push.
 - `examples/extracto-dos-cuentas.c43` was not pushed: it has two accounts and `--odoo-journal` takes one journal, so it needs two journals matched by IBAN. Covered by unit tests only.
 - No real bank file, Odoo 16 or 19, Enterprise, or multi-company database.
